@@ -6,7 +6,7 @@ Tenancy agreements, job training bonds and phone plans often spread the cost of 
 
 **Live:** https://leaving-day.harithnabilf.workers.dev
 
-**Video:** https://youtu.be/ZzUyPS_dZr8
+**Video:** https://youtu.be/Ofacv7UHheY
 
 ## How it works
 

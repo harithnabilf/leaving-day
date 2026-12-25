@@ -85,4 +85,4 @@ javascript, html, css, cloudflare-workers, groq, gpt-oss-120b, gpt-oss-20b, node
 
 - Live: https://leaving-day.harithnabilf.workers.dev
 - Code: https://github.com/harithnabilf/leaving-day
-- Video: https://youtu.be/ZzUyPS_dZr8
+- Video: https://youtu.be/Ofacv7UHheY

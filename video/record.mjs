@@ -201,7 +201,7 @@ function overlay(SEL, state) {
       + '<div style="font-size:38px;font-weight:600;margin-top:18px">Drag the day you leave. See what the contract charges you.</div>'
       + '<div style="font-size:34px;font-weight:700;margin-top:64px">leaving-day.harithnabilf.workers.dev</div>'
       + '<div style="font-size:34px;font-weight:700;margin-top:10px">github.com/harithnabilf/leaving-day</div>'
-      + '<div style="font-size:24px;margin-top:64px">Built with Claude Code and AI agents. Narration is a synthetic voice.</div>';
+      + '<div style="font-size:24px;margin-top:64px">Narration is a synthetic voice.</div>';
     o.append(c);
   }
   return { missing };
