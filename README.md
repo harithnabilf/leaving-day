@@ -6,6 +6,8 @@ Tenancy agreements, job training bonds and phone plans often spread the cost of 
 
 **Live:** https://leaving-day.harithnabilf.workers.dev
 
+**Video:** https://youtu.be/ZzUyPS_dZr8
+
 ## How it works
 
 1. `gpt-oss-120b` on Groq reads the contract and returns JSON that follows a schema. Every clause needs a word-for-word quote. If that model fails, the Worker tries `gpt-oss-20b`.
@@ -37,16 +39,16 @@ node --test "tests/*.test.mjs"
 | Route | Body | Returns |
 | --- | --- | --- |
 | `POST /api/read` | `{text}`, 200 to 9,000 characters | the checked reading, or `{error}` with 400, 429 or 502 |
-| `POST /api/ask` | `{rule: {label, quote, plain}, kind, month, amount, currency}` | `{message, newNumbers}`, where `newNumbers` lists numbers the model wasn't given, or `{error}` with 400, 429 or 502 |
+| `POST /api/ask` | `{rule: {label, quote, plain}, kind, month, amount, currency}` | `{message, newNumbers}`, where `newNumbers` lists most numbers the model wasn't given (never the word "one"), or `{error}` with 400, 429 or 502 |
 | `GET /api/health` | none | `{ok: true}` |
 
-AI calls are limited to six a minute per IP address. The data shape and the rule types are in [SPEC.md](SPEC.md).
+AI requests are limited to six a minute per IP address. The data shape and the rule types are in [SPEC.md](SPEC.md).
 
 ## Limits
 
 - This is not legal advice.
 - English text only, and whole months only.
-- It can miss clauses, file one under the wrong type, or get its months wrong, and it only knows the six rule types in the spec. The code checks the quote and the amount, not the months.
+- It can miss clauses, file one under the wrong type, or get its months wrong, and it only knows the six rule types in the spec. The code checks that the quote is in the contract and that the amount appears somewhere in the quote, not that it's the right number or the right months.
 - Two readings of the same contract can differ. In one run on the fibre sample, the AI filed the router charge under the wrong type.
 - The sample contracts are fictional and were written for this demo.
 - Contract text you paste is sent to Groq. The app has no database, but the reading and its quotes stay in Cloudflare's cache for up to a day.
