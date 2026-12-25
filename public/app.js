@@ -63,8 +63,8 @@ function flatten(text) {
     let c = ch;
     if (/[\u200B-\u200D\u2060\uFEFF\u00AD]/.test(c)) { i += ch.length; continue; }
     if (/\s/.test(c)) c = ' ';
-    else if (/[\u2018\u2019\u201A\u201B\u2032`]/.test(c)) c = "'";
-    else if (/[\u201C\u201D\u201E\u201F\u2033]/.test(c)) c = '"';
+    else if (/[\u2018\u2019\u201A\u201B\u2032\u00B4`]/.test(c)) c = "'";
+    else if (/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/.test(c)) c = '"';
     else if (/[\u2010-\u2015\u2212]/.test(c)) c = '-';
     else c = c.toLowerCase();
     if (!(c === ' ' && (out === '' || out.endsWith(' ')))) {

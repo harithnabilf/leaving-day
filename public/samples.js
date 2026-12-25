@@ -1,5 +1,6 @@
 // Three fictional contracts written for this demo. Every name, address and price is invented.
-// Each reading is hand-written in the shape verifyReading() returns; the tests re-check every quote.
+// byHand is a reading written without the model; the tests use it to check the saved AI reading.
+import { SAVED_READINGS } from './saved-readings.js';
 
 const rule = (id, label, type, numbers, from_month, to_month, quote, plain) => ({
   id, label, type, amount: 0, multiple: 0, percent: 0, over_months: 0, ...numbers,
@@ -92,13 +93,13 @@ This Agreement is made between Rimba Fibre Sdn. Bhd. ("Rimba") and Kavitha a/p S
 
 12. Governing Law. This Agreement is governed by the laws of Malaysia.`;
 
-export const SAMPLES = [
+const CONTRACTS = [
   {
     id: 'tenancy',
     name: 'Apartment tenancy',
     blurb: 'Two years at RM 1,800 a month, with a 12-month lock-in.',
     text: tenancyText,
-    reading: saved('Tenancy agreement', 'tenancy', {
+    byHand: saved('Tenancy agreement', 'tenancy', {
       term_months: { value: 24, quote: 'The tenancy is for a fixed term of 24 months' },
       monthly_amount: { value: 1800, quote: 'a monthly rent of RM 1,800' },
       deposit: { value: 3600, quote: 'a security deposit of RM 3,600' },
@@ -125,7 +126,7 @@ export const SAMPLES = [
     name: 'Job training bond',
     blurb: 'A RM 12,000 course that ties you to the job for 24 months.',
     text: jobText,
-    reading: saved('Training bond agreement', 'job', {
+    byHand: saved('Training bond agreement', 'job', {
       term_months: { value: 24, quote: "the Employee agrees to stay in the Company's service for 24 months" },
       monthly_amount: { value: 3200, quote: 'a basic salary of RM 3,200 per month' },
       deposit: { value: 0, quote: '' },
@@ -152,7 +153,7 @@ export const SAMPLES = [
     name: '24-month fibre plan',
     blurb: 'RM 159 a month, with a "free" installation and router.',
     text: fibreText,
-    reading: saved('Home fibre service agreement', 'subscription', {
+    byHand: saved('Home fibre service agreement', 'subscription', {
       term_months: { value: 24, quote: 'The Customer agrees to subscribe for a minimum of 24 months' },
       monthly_amount: { value: 159, quote: 'a monthly fee of RM 159' },
       deposit: { value: 0, quote: '' },
@@ -178,3 +179,5 @@ export const SAMPLES = [
     ]),
   },
 ];
+
+export const SAMPLES = CONTRACTS.map((c) => ({ ...c, reading: SAVED_READINGS[c.id] }));

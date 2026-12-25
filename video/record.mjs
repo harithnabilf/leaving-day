@@ -17,13 +17,12 @@ const STRIP = { width: 1440, height: 90 };
 const MAX_BYTES = 9.5e6;
 // First visible match wins.
 const SEL = {
-  handle: ['#handle', '.handle', '[data-handle]', '#month'],
-  total: ['#total', '.total', '[data-total]'],
-  receipt: ['#receipt', '.receipt', '[data-receipt]'],
-  quote: ['#contract mark', '.contract mark', 'mark'],
-  paste: ['#paste', '#paste-btn', '[data-paste]', '#contract-input', 'textarea', '#contract'],
-  ask: ['#ask', '.ask', '[data-ask]', '#receipt', '.receipt'],
-  chart: ['#chart', '.chart', 'svg'],
+  handle: ['#sign', '#month'],
+  total: ['#total'],
+  receipt: ['section.receipt'],
+  paste: ['#pasteText'],
+  ask: ['#askPanel', '#lines .line.due .link'],
+  chart: ['#chartBox'],
 };
 
 const [mode = 'video', url = 'https://leaving-day.harithnabilf.workers.dev'] = process.argv.slice(2);
@@ -60,7 +59,7 @@ function ffmpeg(args) {
 // ---------- timeline: which page state and which caption is on screen at each moment ----------
 function plan(tl) {
   const pages = [], captions = [];
-  const st = { sample: null, month: 0, notice: false, focus: 'none', panel: 0, card: 0 };
+  const st = { sample: null, month: 0, notice: false, focus: 'none', pair: 0, panel: 0, card: 0 };
   for (const sc of tl.scenes) {
     const chars = sc.lines.reduce((a, l) => a + l.say.length, 0);
     let c = 0;
@@ -71,8 +70,13 @@ function plan(tl) {
     for (let t = 0; t < sc.length - 1e-6; t += STEP) {
       for (const s of steps) {
         if (s.t > t + 1e-6) continue;
-        for (const k of ['sample', 'notice', 'focus', 'panel', 'card']) if (s[k] !== undefined && !s['done_' + k]) { st[k] = s[k]; s['done_' + k] = true; }
+        for (const k of ['sample', 'notice', 'focus', 'panel', 'card']) if (s[k] !== undefined && !s['done_' + k]) { st[k] = s[k]; s['done_' + k] = true; if (k === 'focus') st.pair = 0; }
         if (s.month !== undefined && !s.done_month) { st.month = +s.month; s.done_month = true; }
+        if (s.pairs && !s.done_pairs) {
+          const n = +s.pairs, p = (t - s.t) / (s.end - s.t);
+          st.focus = 'pair'; st.pair = Math.min(n, 1 + Math.floor(p * n));
+          if (p >= 1) s.done_pairs = true;
+        }
         if (s.sweep && !s.done_sweep) {
           const pts = s.sweep.map(Number), legs = pts.slice(1).map((p, i) => Math.abs(p - pts[i])), sum = legs.reduce((a, b) => a + b, 0) || 1;
           const p = Math.min(1, (t - s.t) / (s.end - s.t));
@@ -140,25 +144,40 @@ function overlay(SEL, state) {
   }
   o.innerHTML = '';
   const focus = state.focus;
-  let target = focus === 'none' ? null : find(focus);
-  if (target && target.scrollIntoView) {
-    if (focus === 'quote') target.scrollIntoView({ block: 'center' });
-    else { const r = target.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) target.scrollIntoView({ block: 'nearest' }); }
-  }
-  const missing = focus !== 'none' && !target ? focus : null;
-  if (target) {
-    let r = target.getBoundingClientRect(), x = r.left, y = r.top, w = r.width, h = r.height, pad = 10;
-    if (target.matches('input[type=range]')) {
-      const p = (target.value - target.min) / ((target.max - target.min) || 1);
-      x = r.left + p * (r.width - 20) - 10; y = r.top + r.height / 2 - 20; w = 40; h = 40;
+  const ring = (r, radius = 14, pad = 8) => {
+    const d = document.createElement('div');
+    d.style.cssText = `position:absolute;left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px;box-sizing:border-box;`
+      + `border:4px solid #E0A100;border-radius:${radius}px;box-shadow:0 0 0 2px #fff`;
+    o.append(d);
+  };
+  let missing = null;
+  if (focus === 'receipt' || focus === 'pair') find('receipt')?.scrollIntoView({ block: 'center' });
+  else if (focus !== 'ask') scrollTo(0, 0);
+  if (focus === 'pair') {
+    const row = document.querySelectorAll('#lines .line.due')[state.pair - 1];
+    if (!row) missing = 'receipt line ' + state.pair;
+    else {
+      row.click();                                  // the page's own "show the clause" action
+      const hits = [...document.querySelectorAll('.pulse')];
+      hits.forEach(h => h.classList.remove('pulse'));
+      ring(row.getBoundingClientRect());
+      const rs = hits.map(h => h.getBoundingClientRect());
+      if (!rs.length) missing = 'clause for receipt line ' + state.pair;
+      else {
+        const left = Math.min(...rs.map(x => x.left)), top = Math.min(...rs.map(x => x.top));
+        ring({ left, top, width: Math.max(...rs.map(x => x.right)) - left, height: Math.max(...rs.map(x => x.bottom)) - top });
+      }
     }
-    const ring = document.createElement('div');
-    ring.style.cssText = `position:absolute;left:${x - pad}px;top:${y - pad}px;width:${w + 2 * pad}px;height:${h + 2 * pad}px;box-sizing:border-box;`
-      + `border:4px solid #E0A100;border-radius:${focus === 'handle' ? 999 : 14}px;box-shadow:0 0 0 2px #fff`;
-    o.append(ring);
+  } else if (focus !== 'none') {
+    const target = find(focus);
+    if (!target) missing = focus;
+    else {
+      if (focus === 'ask') target.scrollIntoView({ block: 'center' });
+      ring(target.getBoundingClientRect());
+    }
   }
   if (state.panel) {
-    const left = document.querySelector('#contract, .contract')?.getBoundingClientRect();
+    const left = document.querySelector('.contract')?.getBoundingClientRect();
     const box = left && left.width > 250 ? left : { left: 24, top: 110, width: 600 };
     const p = document.createElement('div');
     p.style.cssText = `position:absolute;left:${Math.max(12, box.left)}px;top:${Math.max(70, box.top)}px;width:${Math.min(box.width, 640)}px;box-sizing:border-box;background:#fff;border:3px solid #007A3D;border-radius:10px;padding:20px 22px;color:#0B2A1A`;
@@ -186,6 +205,18 @@ function overlay(SEL, state) {
   return { missing };
 }
 
+// Presses the real "Ask them to change it" button and waits for the live answer. Without one, the button itself is shown.
+async function askLive(page) {
+  await page.evaluate(() => document.querySelector('#lines .line.due .link')?.click());
+  const ok = await page.waitForFunction(() => {
+    const p = document.getElementById('askPanel'), b = document.getElementById('askBody'), c = document.getElementById('askCopy');
+    if (b.classList.contains('bad')) return 'bad';
+    return !p.hidden && !c.hidden && b.textContent.trim().length > 40 ? 'ok' : false;
+  }, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => 'timeout');
+  log('live ask message:', ok);
+  if (ok !== 'ok') await page.evaluate(() => document.getElementById('askClose').click());
+}
+
 async function record() {
   const tl = await narrate();
   const { P, C } = plan(tl);
@@ -201,8 +232,10 @@ async function record() {
     const key = JSON.stringify(x.state);
     if (!seen.has(key)) {
       const s = x.state;
-      if (s.sample !== sample) { await page.evaluate(i => window.LD.loadSample(i), index[s.sample]); sample = s.sample; await settle(page); }
-      await page.evaluate((m, n) => { window.LD.setNotice(n); window.LD.setMonth(m); }, s.month, s.notice);
+      if (s.focus === 'paste') { await page.click('[data-pick="paste"]'); await page.evaluate(() => document.activeElement?.blur()); sample = null; }
+      else if (s.sample !== sample) { await page.evaluate(i => window.LD.loadSample(i), index[s.sample]); sample = s.sample; await settle(page); }
+      if (s.focus !== 'paste') await page.evaluate((m, n) => { window.LD.setNotice(n); window.LD.setMonth(m); }, s.month, s.notice);
+      if (s.focus === 'ask') await askLive(page);
       await settle(page);
       const res = await page.evaluate(overlay, SEL, s);
       if (res.covers) throw new Error(`the AI panel covers the ${res.covers}`);

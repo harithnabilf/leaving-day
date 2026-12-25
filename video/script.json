@@ -8,7 +8,7 @@
     {
       "id": "a-drag",
       "lines": [
-        {"say": "This contract never tells you what leaving costs.", "caption": "This contract never tells you what leaving costs."},
+        {"say": "This contract never adds up what leaving costs.", "caption": "This contract never adds up what leaving costs."},
         {"say": "So drag the day you leave.", "caption": "So drag the day you leave."},
         {"say": "Leave after {{t.month}} months, without notice, and this tenancy costs you {{t.total|say}}.", "caption": "Leave after {{t.month}} months, no notice given: {{t.total|cap}}"}
       ],
@@ -26,7 +26,7 @@
       ],
       "steps": [
         {"at": 0, "month": "{{t.month}}", "focus": "receipt"},
-        {"at": 0.5, "focus": "quote"}
+        {"at": "line2", "until": 0.96, "pairs": "{{t.lines}}"}
       ]
     },
     {
@@ -58,7 +58,7 @@
     {
       "id": "e-ai",
       "lines": [
-        {"say": "Here is what the AI does. GPT O S S one twenty B, running on Groq, finds the clauses and quotes them word for word.", "caption": "AI: gpt-oss-120b on Groq finds the clauses and quotes them."},
+        {"say": "The AI is GPT O S S one twenty B, on Groq. It finds the clauses and quotes them word for word.", "caption": "AI: gpt-oss-120b on Groq finds the clauses and quotes them."},
         {"say": "Then code checks that every quote is really in the contract, and drops the ones that aren't.", "caption": "Code: checks every quote is in the contract, drops those that aren't."},
         {"say": "Plain code does all the arithmetic. The AI never writes the total.", "caption": "Code: does all the arithmetic. The AI never writes the total."}
       ],
@@ -71,13 +71,12 @@
     {
       "id": "f-own",
       "lines": [
-        {"say": "Paste your own contract, then get a polite message asking them to change a clause before you sign.", "caption": "Paste your own. Ask them to change a clause before you sign."},
+        {"say": "Paste your own contract. The AI can also draft a polite message asking them to change a clause.", "caption": "Paste your own. Ask them to change a clause before you sign."},
         {"say": "It isn't legal advice, and the sample contracts are fictional.", "caption": "Not legal advice. The sample contracts are fictional."}
       ],
       "steps": [
         {"at": 0, "panel": 0, "focus": "paste"},
-        {"at": 0.4, "focus": "ask"},
-        {"at": "line2", "focus": "none"}
+        {"at": 0.3, "focus": "ask"}
       ]
     },
     {
