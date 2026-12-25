@@ -63,6 +63,6 @@ AI requests are limited to six a minute per IP address. The data shape and the r
 
 ## How it was made
 
-Built with Claude Code and several AI agents, which wrote most of the code and helped with the text.
+Created by Harith Nabil.
 
 The code is under the [MIT licence](LICENSE).

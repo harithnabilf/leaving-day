@@ -56,7 +56,7 @@ The AI finds the clauses. Code checks them and does the maths.
 - The samples come with saved readings from gpt-oss-120b, so they still work if the AI is down or out of quota. The tests compare each one with a separate reading written by the coding agent, without gpt-oss, and check that both give the same cost in every month, with and without notice. I kept runs that matched, so this checks the samples. It doesn't measure how accurate the model is.
 - The look comes from exit signs: one strong green, a sign typeface, and red for money you lose and for errors.
 
-I built this during the hackathon with Claude Code and several AI agents working in parallel. They wrote most of the code and helped with this text.
+I built this during the hackathon.
 
 ## Limits
 
@@ -79,7 +79,7 @@ I built this during the hackathon with Claude Code and several AI agents working
 
 ## Built with
 
-javascript, html, css, cloudflare-workers, groq, gpt-oss-120b, gpt-oss-20b, node.js, claude-code
+javascript, html, css, cloudflare-workers, groq, gpt-oss-120b, gpt-oss-20b, node.js
 
 ## Links
 
