@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { narrate, figures } from './narrate.mjs';
 
-const ROOT = import.meta.dirname, OUT = path.join(ROOT, 'out'), FRAMES = path.join(ROOT, 'frames');
+const ROOT = import.meta.dirname, OUT = path.join(ROOT, 'out'), FRAMES = path.join(ROOT, process.argv[2] === 'dry' ? 'frames/dry' : 'frames');
 const LOCK = path.join(ROOT, '..', '..', '.render.lock');
 const EDGE = String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`;
 const FPS = 30, STEP = 0.1, SCALE = 4 / 3;      // the page is laid out at 1440 px wide and captured at 1920
@@ -104,11 +104,11 @@ function concat(list, name) {
 function encode(tl, P, C, out) {
   const n = tl.scenes.length;
   const audio = tl.scenes.map((s, i) => `[${i + 2}:a]aresample=48000,adelay=${Math.round(s.start * 1000 + 60)}:all=1[a${i}]`).join(';');
-  const fc = `[0:v]fps=${FPS},scale=1920:960,setsar=1[p];[1:v]fps=${FPS},scale=1920:120,setsar=1[c];[p][c]vstack=inputs=2,format=yuv420p[v];`
+  const fc = `[0:v]fps=${FPS},scale=1920:960:in_range=pc:out_range=tv,setsar=1,format=yuv420p[p];[1:v]fps=${FPS},scale=1920:120:in_range=pc:out_range=tv,setsar=1,format=yuv420p[c];[p][c]vstack=inputs=2,format=yuv420p[v];`
     + `${audio};${tl.scenes.map((_, i) => `[a${i}]`).join('')}amix=inputs=${n}:normalize=0,apad[a]`;
   ffmpeg(['-f', 'concat', '-safe', '0', '-i', concat(P, 'pages.txt'), '-f', 'concat', '-safe', '0', '-i', concat(C, 'captions.txt'),
     ...tl.scenes.flatMap(s => ['-i', s.mp3]), '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', tl.total.toFixed(3),
-    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-maxrate', '900k', '-bufsize', '1800k', '-r', String(FPS), '-threads', '4',
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-maxrate', '900k', '-bufsize', '1800k', '-r', String(FPS), '-threads', '4',
     '-c:a', 'aac', '-b:a', '96k', '-ac', '2', '-movflags', '+faststart', out]);
   const probe = JSON.parse(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height,pix_fmt,r_frame_rate:format=duration,size', '-of', 'json', out], { encoding: 'utf8' }).stdout);
   log('wrote', out, `${(probe.format.size / 1e6).toFixed(2)} MB, ${(+probe.format.duration).toFixed(1)} s`, JSON.stringify(probe.streams));
@@ -173,7 +173,9 @@ function overlay(SEL, state) {
     if (!target) missing = focus;
     else {
       if (focus === 'ask') target.scrollIntoView({ block: 'center' });
-      ring(target.getBoundingClientRect());
+      const b = target.getBoundingClientRect();
+      // the total's line box touches the sentence above it, so its ring starts lower
+      ring(focus === 'total' ? { left: b.left, top: b.top + 13, width: b.width, height: b.height - 13 } : b);
     }
   }
   if (state.panel) {

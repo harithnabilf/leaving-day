@@ -12,6 +12,7 @@ let points = [];      // [{month,total}] for the current reading
 let geo = null;       // chart geometry
 let marks = [];       // highlighted spans in the contract
 let job = 0;          // ignores answers that arrive after the person moved on
+let want = 5;         // the month the person picked, kept while a shorter term is being typed
 let askJob = 0;
 let askRule = null;
 
@@ -342,9 +343,11 @@ function update() {
     $('cliff').textContent = `Wait ${wait} more month${wait === 1 ? '' : 's'} and save ${cash(c.saves)}`;
     $('cliff').dataset.month = c.month;
   }
+  const gaps = !full && reading.rules.some((r) => r.enabled === false || whyIdle(r).includes('is missing'));
   const bill = { tenancy: 'the rent', subscription: 'the monthly fee' }[reading.kind];
   $('cliffNote').textContent = c ? (bill ? `Off the leaving charges. You still pay ${bill} while you wait.` : 'Off the leaving charges.')
-    : now.total > 0 ? 'Waiting does not make it cheaper.' : 'Nothing to pay for leaving at this point.';
+    : now.total > 0 ? 'Waiting does not make it cheaper.'
+    : gaps ? 'Some charges are not counted here. See the receipt.' : 'Nothing to pay for leaving at this point.';
 
   const active = new Set(now.lines.map((l) => String(l.id)));
   marks.forEach((m) => m.node.classList.toggle('active', m.ids.some((id) => active.has(id))));
@@ -356,13 +359,14 @@ function update() {
 function recompute() {
   points = curve(state.reading, opts());
   $('month').max = lastMonth();
-  state.month = Math.min(state.month, lastMonth());
+  state.month = Math.min(want, lastMonth());
   drawChart();
   update();
 }
 
 function setMonth(n) {
   const m = Math.min(lastMonth(), Math.max(0, Math.round(Number(n) || 0)));
+  want = m;
   if (m === state.month) return;
   state.month = m;
   update();
@@ -416,7 +420,7 @@ function renderAround() {
   $('checked').textContent = `Quotes checked against the contract: ${reading.rules.length} found, ${reading.rejected} thrown away`;
   const model = reading.model || 'the AI';
   $('sourceLabel').textContent = reading.source === 'live' ? `Read just now by ${model}`
-    : reading.source === 'cache' ? `Read earlier by ${model}` : 'Sample contract written for this demo, saved reading';
+    : reading.source === 'cache' ? `Read earlier by ${model}` : 'Sample contract written for this demo, saved gpt-oss-120b reading';
   $('reread').hidden = state.sample === null;
 }
 
@@ -441,7 +445,7 @@ function loadSample(i, month = 5) {
   setPasteBusy(false);
   state.notice = false;
   $('notice').checked = false;
-  state.month = Math.max(0, Math.round(Number(month) || 0));
+  want = Math.max(0, Math.round(Number(month) || 0));
   show(s.text, s.reading, SAMPLES.indexOf(s));
 }
 
@@ -474,7 +478,7 @@ async function reread() {
   const { text, sample } = state;
   setReread('Reading the contract again. The AI finds the clauses, then code checks each quote.');
   try {
-    const r = await post('/api/read', { text }, 60);
+    const r = await post('/api/read', { text, fresh: state.reading.source !== 'saved' }, 65);
     if (mine !== job) return;
     setReread('');
     show(text, r, sample);
@@ -517,6 +521,7 @@ function openPaste() {
   $('workView').hidden = true;
   $('pasteView').hidden = false;
   setPressed('paste');
+  $('pasteGo').textContent = 'Read my contract';
   countPaste();
   $('pasteText').focus();
 }
@@ -530,10 +535,10 @@ async function readPaste(e) {
   const text = $('pasteText').value.trim();
   setPasteBusy(true, n);
   try {
-    const r = await post('/api/read', { text }, 60);
+    const r = await post('/api/read', { text }, 65);
     if (mine !== job) return;
     setPasteBusy(false);
-    state.month = 5;
+    want = 5;
     state.notice = false;
     $('notice').checked = false;
     show(text, r, null);
