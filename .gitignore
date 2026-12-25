@@ -1,0 +1,9 @@
+node_modules/
+.dev.vars
+.env
+.wrangler/
+video/out/
+*.mp3
+*.mp4
+tmp/
+tmp-*

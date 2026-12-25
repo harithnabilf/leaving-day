@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaving Day: what the contract charges you to leave</title>
+<meta name="description" content="Drag the day you leave. See what the contract charges you. For tenancy agreements, training bonds and phone plans.">
+<meta name="theme-color" content="#007A3D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23007A3D'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 26V6h10v20'/%3E%3Cpath d='M11 13l-2 6 4 2v5M9 19l-2 4H3M11 13l4 3 2-2M11 13l-4 1-2 3'/%3E%3C/g%3E%3Ccircle cx='12' cy='8.5' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&family=Overpass+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="exit-glyph" viewBox="0 0 32 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 22.5V2h11.5v20.5"/>
+      <path d="M11 8.6L8.8 14.4l4 2.3-.4 5.3"/>
+      <path d="M8.8 14.4l-2.2 4-4.3.3"/>
+      <path d="M11 8.8l3.2 3.2 3-1.8"/>
+      <path d="M11 8.8l-4.4.8-1.7 3.2"/>
+    </g>
+    <circle cx="12.6" cy="4.2" r="2.4" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <h1 class="plate"><svg class="plate-glyph" aria-hidden="true"><use href="#exit-glyph"/></svg><span>Leaving Day</span></h1>
+  <p class="tagline">Drag the day you leave. See what the contract charges you.</p>
+  <nav class="picker" id="picker" aria-label="Choose a contract"></nav>
+</header>
+
+<main id="main">
+  <section class="paste" id="pasteView" aria-labelledby="pasteTitle" hidden>
+    <h2 id="pasteTitle">Paste your contract</h2>
+    <p id="pasteNote" class="note">Your text is sent to Groq to be read. This app has no database, but the reading, including the clauses it quotes, stays in Cloudflare's cache for up to a day. Remove names and ID numbers first.</p>
+    <form id="pasteForm" novalidate>
+      <label for="pasteText">Contract text</label>
+      <textarea id="pasteText" rows="16" spellcheck="false" aria-describedby="pasteNote pasteCount"></textarea>
+      <div class="paste-row">
+        <button type="submit" class="btn solid" id="pasteGo">Read my contract</button>
+        <p id="pasteCount" class="count">0 of 9,000 characters</p>
+      </div>
+      <div id="pasteStatus" class="status" role="status"></div>
+    </form>
+  </section>
+
+  <div class="work" id="workView">
+    <section class="contract" aria-labelledby="contractTitle">
+      <div class="contract-head">
+        <h2 id="contractTitle">Contract</h2>
+        <p class="legend"><span class="key on">Charged now</span><span class="key off">Not at this month</span></p>
+      </div>
+      <div class="contract-text" id="contractText" tabindex="0" role="region" aria-labelledby="contractTitle"></div>
+      <div class="source">
+        <p id="sourceLabel"></p>
+        <button type="button" class="btn" id="reread">Read it again with AI</button>
+        <p id="rereadStatus" class="status" role="status"></p>
+      </div>
+    </section>
+
+    <div class="result">
+      <section class="empty" id="emptyBox" aria-labelledby="emptyTitle" hidden>
+        <h2 id="emptyTitle">No leaving charges were found</h2>
+        <p>The AI found no clause in this text that charges you for leaving, or none whose quote matched the contract. It can miss some, so check the parts on notice, deposit and early termination yourself.</p>
+      </section>
+
+      <div id="charges">
+        <section class="answer" aria-label="What you pay">
+          <div class="answer-main" aria-live="polite" aria-atomic="true">
+            <p id="sentence" class="sentence"></p>
+            <p id="total" class="total"></p>
+          </div>
+          <div class="answer-side">
+            <button type="button" class="btn solid cliff" id="cliff"></button>
+            <p id="cliffNote" class="cliff-note"></p>
+            <label class="notice"><input type="checkbox" id="notice"><span>I gave proper notice</span></label>
+          </div>
+        </section>
+
+        <section class="chart" aria-label="Cost of leaving, by month">
+          <div class="chart-box" id="chartBox"></div>
+          <div class="range-row" id="rangeRow">
+            <label for="month" class="sr">Month you leave</label>
+            <input type="range" id="month" min="0" max="24" step="1" value="5">
+          </div>
+        </section>
+
+        <section class="receipt" aria-labelledby="receiptTitle">
+          <div class="receipt-head"><h2 id="receiptTitle">Receipt</h2><p id="receiptWhen"></p></div>
+          <ul id="lines" class="lines"></ul>
+          <div class="sum"><span>Total</span><span id="receiptTotal"></span></div>
+          <div id="askPanel" class="ask" hidden>
+            <h3 id="askTitle"></h3>
+            <p id="askBody" class="ask-body" role="status"></p>
+            <p id="askWarn" class="tag ask-warn" hidden></p>
+            <div class="ask-row">
+              <button type="button" class="btn solid" id="askCopy">Copy</button>
+              <button type="button" class="btn" id="askRetry">Try again</button>
+              <button type="button" class="btn" id="askClose">Close</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="facts" aria-labelledby="factsTitle">
+        <h2 id="factsTitle">Numbers the sums use</h2>
+        <p class="note">Correct any the AI read wrongly. The chart follows.</p>
+        <div class="fact-grid" id="facts"></div>
+      </section>
+
+      <section class="unclear" id="unclearBox" aria-labelledby="unclearTitle">
+        <h2 id="unclearTitle">Unclear clauses</h2>
+        <ul id="unclear"></ul>
+      </section>
+
+      <p class="checked" id="checked"></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>Not legal advice. The AI finds the clauses, plain code does the arithmetic.</p>
+  <a href="https://github.com/harithnabilf/leaving-day">Source on GitHub</a>
+</footer>
+<noscript><p class="note">This page needs JavaScript to do the arithmetic.</p></noscript>
+</body>
+</html>

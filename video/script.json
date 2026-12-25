@@ -1,0 +1,92 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+4%",
+  "gap": 0.35,
+  "min_seconds": 60,
+  "max_seconds": 75,
+  "scenes": [
+    {
+      "id": "a-drag",
+      "lines": [
+        {"say": "This contract never tells you what leaving costs.", "caption": "This contract never tells you what leaving costs."},
+        {"say": "So drag the day you leave.", "caption": "So drag the day you leave."},
+        {"say": "Leave after {{t.month}} months, without notice, and this tenancy costs you {{t.total|say}}.", "caption": "Leave after {{t.month}} months, no notice given: {{t.total|cap}}"}
+      ],
+      "steps": [
+        {"at": 0, "sample": "{{t.id}}", "month": 0, "notice": false, "focus": "handle"},
+        {"at": 0.08, "until": 0.62, "sweep": ["0", "{{t.term}}", "{{t.month}}"]},
+        {"at": 0.66, "focus": "total"}
+      ]
+    },
+    {
+      "id": "b-receipt",
+      "lines": [
+        {"say": "That cost was never in one place. It is spread over {{t.linesWord}} clauses.", "caption": "The cost is spread over {{t.linesWord}} clauses."},
+        {"say": "The receipt shows each one, next to the exact words that charge you.", "caption": "The receipt shows each one, with its exact words highlighted."}
+      ],
+      "steps": [
+        {"at": 0, "month": "{{t.month}}", "focus": "receipt"},
+        {"at": 0.5, "focus": "quote"}
+      ]
+    },
+    {
+      "id": "c-cliff",
+      "lines": [
+        {"say": "Now look for the cliff. After {{t.cliffBeforeMonth}} months you would pay {{t.cliffBefore|say}}.", "caption": "After {{t.cliffBeforeMonth}} months: {{t.cliffBefore|cap}}"},
+        {"say": "Wait one more month, and it drops to {{t.cliffAfter|say}}. Waiting saves you {{t.cliffSaves|say}}.", "caption": "One more month: {{t.cliffAfter|cap}}. Waiting saves {{t.cliffSaves|cap}}."}
+      ],
+      "steps": [
+        {"at": 0, "focus": "handle"},
+        {"at": 0.04, "until": 0.3, "sweep": ["{{t.month}}", "{{t.cliffBeforeMonth}}"]},
+        {"at": 0.5, "month": "{{t.cliffMonth}}", "focus": "handle"},
+        {"at": 0.75, "focus": "total"}
+      ]
+    },
+    {
+      "id": "d-samples",
+      "lines": [
+        {"say": "It reads other contracts too. On this job training bond, leaving after {{j.month}} months costs {{j.total|say}}.", "caption": "Job training bond, after {{j.month}} months: {{j.total|cap}}"},
+        {"say": "On this fibre plan, it's {{s.total|say}}.", "caption": "Fibre plan, after {{s.month}} months: {{s.total|cap}}"}
+      ],
+      "steps": [
+        {"at": 0, "sample": "{{j.id}}", "month": 0, "notice": false, "focus": "handle"},
+        {"at": 0.08, "until": 0.45, "sweep": ["0", "{{j.month}}"]},
+        {"at": 0.5, "focus": "total"},
+        {"at": 0.7, "sample": "{{s.id}}", "month": "{{s.month}}", "notice": false, "focus": "total"}
+      ]
+    },
+    {
+      "id": "e-ai",
+      "lines": [
+        {"say": "Here is what the AI does. GPT O S S one twenty B, running on Groq, finds the clauses and quotes them word for word.", "caption": "AI: gpt-oss-120b on Groq finds the clauses and quotes them."},
+        {"say": "Then code checks that every quote is really in the contract, and drops the ones that aren't.", "caption": "Code: checks every quote is in the contract, drops those that aren't."},
+        {"say": "Plain code does all the arithmetic. The AI never writes the total.", "caption": "Code: does all the arithmetic. The AI never writes the total."}
+      ],
+      "steps": [
+        {"at": 0, "sample": "{{t.id}}", "month": "{{t.month}}", "notice": false, "focus": "none", "panel": 1},
+        {"at": "line2", "panel": 2},
+        {"at": "line3", "panel": 3}
+      ]
+    },
+    {
+      "id": "f-own",
+      "lines": [
+        {"say": "Paste your own contract, then get a polite message asking them to change a clause before you sign.", "caption": "Paste your own. Ask them to change a clause before you sign."},
+        {"say": "It isn't legal advice, and the sample contracts are fictional.", "caption": "Not legal advice. The sample contracts are fictional."}
+      ],
+      "steps": [
+        {"at": 0, "panel": 0, "focus": "paste"},
+        {"at": 0.4, "focus": "ask"},
+        {"at": "line2", "focus": "none"}
+      ]
+    },
+    {
+      "id": "g-end",
+      "hold": 4.5,
+      "lines": [
+        {"say": "Leaving Day. See the cost before you sign.", "caption": ""}
+      ],
+      "steps": [{"at": 0, "focus": "none", "card": 1}]
+    }
+  ]
+}

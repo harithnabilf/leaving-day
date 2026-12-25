@@ -1,0 +1,15 @@
+name = "leaving-day"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Six AI calls a minute per visitor, so one person can't drain the free Groq quota.
+[[ratelimits]]
+name = "AI_LIMIT"
+namespace_id = "2601"
+simple = { limit = 6, period = 60 }
