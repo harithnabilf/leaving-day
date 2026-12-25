@@ -13,7 +13,7 @@ Nothing in the contract says "RM 11,300". It's spread over four clauses:
 - Clause 8: leave without notice and pay 2 more months' rent. RM 3,600.
 - Clause 9: leave at any time before the end and pay a re-letting fee. RM 500.
 
-This is the sample tenancy in the app. It's fictional and was written for this demo. Each clause looks normal when you read it alone. The total is never written down, and neither is the month when it drops: at month 12 the same exit costs RM 4,100. Job training bonds and 24-month fibre plans can work the same way.
+This is the sample tenancy in the app. It's fictional and was written for this demo. Each clause looks normal when you read it alone. The total is never written down, and nothing tells you how far it falls at month 12, when the same exit costs RM 4,100. Job training bonds and 24-month fibre plans can work the same way.
 
 I'm a first-year student. Rooms, first jobs and phone plans are the contracts people my age sign, so I wanted a tool that shows the total before you sign.
 
@@ -26,7 +26,7 @@ Leaving Day reads a contract and shows what leaving costs in every month of the 
 3. Drag the exit sign along the chart to the month you leave.
 4. The total, the receipt and the highlighted clauses change as you drag.
 
-The receipt shows the sum behind each line, such as `2 × RM 1,800`, next to the clause it came from. The app also points out the biggest drops, so you can see when waiting a little longer costs you less. You can say whether you gave notice, because that often changes the total.
+The receipt shows the sum behind each line, such as `2 × RM 1,800`. Click a line to see the clause it came from. The app also points out the biggest drops, so you can see when waiting a little longer cuts the leaving charge. That figure doesn't count the rent or fees you pay while you wait, and the page says so. You can say whether you gave notice, because that often changes the total.
 
 If a clause looks harsh, the app can draft a short, polite message asking the other side to soften it before you sign.
 
@@ -53,8 +53,8 @@ The AI finds the clauses. Code checks them and does the maths.
 - The cost engine is one JavaScript module, shared by the page, the Worker and the tests.
 - The tests run on Node's built-in test runner.
 - The API has a rate limit per IP address. Repeat readings of the same contract come from a cache, which saves quota.
-- The samples come with saved readings from gpt-oss-120b, so they still work if the AI is down or out of quota. The tests also hold a separate reading of each sample, written without the model, and check that both give the same cost in every month, with and without notice.
-- The look comes from exit signs: one strong green, a sign typeface, and red only for money you lose.
+- The samples come with saved readings from gpt-oss-120b, so they still work if the AI is down or out of quota. The tests compare each one with a separate reading written by the coding agent, without gpt-oss, and check that both give the same cost in every month, with and without notice. I kept runs that matched, so this checks the samples. It doesn't measure how accurate the model is.
+- The look comes from exit signs: one strong green, a sign typeface, and red for money you lose and for errors.
 
 I built this during the hackathon with Claude Code and several AI agents working in parallel. They wrote most of the code and helped with this text.
 
@@ -62,13 +62,14 @@ I built this during the hackathon with Claude Code and several AI agents working
 
 - This is not legal advice. It doesn't know whether a clause is enforceable where you live.
 - It reads English text only.
-- It can miss a clause or put one under the wrong rule type. The quote check catches invented clauses, and it can't catch those mistakes. Read the contract yourself too.
+- It can miss a clause, put one under the wrong rule type, or get the months it applies to wrong. The code checks the quote and the amount. It doesn't check the months. Read the contract yourself too.
+- Two readings of the same contract can differ. In one run on the fibre sample, the AI filed the router charge under the wrong type. The app marked it as not confirmed, but the total was wrong.
 - It knows six kinds of charge: a fixed sum, a multiple of the monthly amount, a share of the remaining months, a sum that shrinks over time, a lost deposit, and missed notice. Other kinds won't be in the total.
 - It counts whole months.
 - The three sample contracts are fictional. They were written for this demo.
 - Contract text you paste is sent to Groq for the reading, and a clause is sent again if you ask for a message about it. Take out names and ID numbers first.
 - The app has no database. The reading, including the quoted clauses, stays in Cloudflare's cache for up to a day.
-- Live readings run on a free-tier quota, so they can run out for a while. Each visitor gets six AI calls a minute, and a contract can be up to 9,000 characters.
+- Live readings run on a free-tier quota, so they can run out for a while. Each IP address gets six AI calls a minute, and a contract can be up to 9,000 characters.
 
 ## What's next
 

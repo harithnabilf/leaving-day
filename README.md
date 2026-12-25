@@ -37,7 +37,7 @@ node --test "tests/*.test.mjs"
 | Route | Body | Returns |
 | --- | --- | --- |
 | `POST /api/read` | `{text}`, 200 to 9,000 characters | the checked reading, or `{error}` with 400, 429 or 502 |
-| `POST /api/ask` | `{rule: {label, quote, plain}, kind, month, amount, currency}` | `{message, newNumbers}`, where `newNumbers` lists numbers the model wasn't given |
+| `POST /api/ask` | `{rule: {label, quote, plain}, kind, month, amount, currency}` | `{message, newNumbers}`, where `newNumbers` lists numbers the model wasn't given, or `{error}` with 400, 429 or 502 |
 | `GET /api/health` | none | `{ok: true}` |
 
 AI calls are limited to six a minute per IP address. The data shape and the rule types are in [SPEC.md](SPEC.md).
@@ -46,7 +46,8 @@ AI calls are limited to six a minute per IP address. The data shape and the rule
 
 - This is not legal advice.
 - English text only, and whole months only.
-- It can miss clauses, and it only knows the six rule types in the spec.
+- It can miss clauses, file one under the wrong type, or get its months wrong, and it only knows the six rule types in the spec. The code checks the quote and the amount, not the months.
+- Two readings of the same contract can differ. In one run on the fibre sample, the AI filed the router charge under the wrong type.
 - The sample contracts are fictional and were written for this demo.
 - Contract text you paste is sent to Groq. The app has no database, but the reading and its quotes stay in Cloudflare's cache for up to a day.
 - Live readings depend on a free-tier quota.

@@ -1,5 +1,7 @@
-// Real readings of the three sample contracts by openai/gpt-oss-120b, returned by this app's
-// own /api/read on 25 December 2026 and saved unedited, so the samples work without the AI.
+// Readings of the three sample contracts by openai/gpt-oss-120b, returned by this app's own
+// /api/read on 25 December 2026, so the samples work without the AI. Only "source" was changed.
+// They are readings that came out right, not a measure of accuracy: another run on the fibre plan
+// filed the router charge under the wrong type, and the app marked it "check".
 export const SAVED_READINGS = {
   "tenancy": {
     "title": "Tenancy Agreement",
@@ -182,17 +184,19 @@ export const SAVED_READINGS = {
     "model": "openai/gpt-oss-120b"
   },
   "fibre": {
-    "title": "Home Fibre Service Agreement",
+    "title": "HOME FIBRE SERVICE AGREEMENT",
     "kind": "subscription",
     "currency": "RM",
     "facts": {
       "term_months": {
         "value": 24,
-        "quote": "minimum of 24 months"
+        "quote": "The Customer agrees to subscribe for a minimum of 24 months from the activation date",
+        "check": false
       },
       "monthly_amount": {
         "value": 159,
-        "quote": "monthly fee of RM 159"
+        "quote": "The Customer shall pay a monthly fee of RM 159, billed in advance",
+        "check": false
       },
       "deposit": {
         "value": 0,
@@ -202,7 +206,7 @@ export const SAVED_READINGS = {
     "rules": [
       {
         "id": "r1",
-        "label": "Full remaining fee",
+        "label": "Year One Termination",
         "type": "remaining_months",
         "amount": 0,
         "multiple": 0,
@@ -211,13 +215,13 @@ export const SAVED_READINGS = {
         "from_month": 0,
         "to_month": 12,
         "quote": "If the Customer cancels before completing 12 months, the Customer shall pay 100% of the monthly fee for every month left in the Contract Period.",
-        "plain": "Pay full monthly fee for each month left if you cancel within the first year.",
+        "plain": "Pay full monthly fee for each remaining month if you cancel before 12 months.",
         "status": "verified",
         "enabled": true
       },
       {
         "id": "r2",
-        "label": "Partial remaining fee",
+        "label": "Year Two Termination",
         "type": "remaining_months",
         "amount": 0,
         "multiple": 0,
@@ -226,13 +230,13 @@ export const SAVED_READINGS = {
         "from_month": 12,
         "to_month": 24,
         "quote": "If the Customer cancels after completing 12 months, the Customer shall pay 30% of the monthly fee for every month left in the Contract Period.",
-        "plain": "Pay 30% of monthly fee for each remaining month after the first year.",
+        "plain": "Pay 30% of monthly fee for each remaining month after 12 months.",
         "status": "verified",
         "enabled": true
       },
       {
         "id": "r3",
-        "label": "Installation charge",
+        "label": "Installation Charge",
         "type": "fixed",
         "amount": 400,
         "multiple": 0,
@@ -241,28 +245,28 @@ export const SAVED_READINGS = {
         "from_month": 0,
         "to_month": 12,
         "quote": "The installation charge of RM 400 becomes payable if the Customer cancels before completing 12 months.",
-        "plain": "Pay the RM400 installation fee if you cancel within the first year.",
+        "plain": "Pay RM400 installation fee if you cancel before 12 months.",
         "status": "verified",
         "enabled": true
       },
       {
         "id": "r4",
-        "label": "Router balance",
+        "label": "Router Depreciation",
         "type": "prorated",
         "amount": 480,
         "multiple": 0,
         "percent": 0,
         "over_months": 24,
         "from_month": 0,
-        "to_month": 0,
-        "quote": "the Customer shall pay that value less an equal monthly reduction over 24 months.",
-        "plain": "Pay the remaining router cost, reduced by RM20 for each month used.",
-        "status": "check",
+        "to_month": 24,
+        "quote": "The router is supplied at a value of RM 480, and on cancellation the Customer shall pay that value less an equal monthly reduction over 24 months.",
+        "plain": "Pay the router value reduced equally over the contract if you cancel.",
+        "status": "verified",
         "enabled": true
       },
       {
         "id": "r5",
-        "label": "Notice fee",
+        "label": "Notice Charge",
         "type": "notice",
         "amount": 0,
         "multiple": 1,
@@ -270,8 +274,8 @@ export const SAVED_READINGS = {
         "over_months": 0,
         "from_month": 0,
         "to_month": 0,
-        "quote": "failing which 1 month's fee shall be charged in lieu of notice.",
-        "plain": "Pay one month’s fee if you don’t give notice.",
+        "quote": "The Customer shall give written notice of any cancellation during the Contract Period, failing which 1 month's fee shall be charged in lieu of notice.",
+        "plain": "Pay one month’s fee if you give no notice.",
         "status": "verified",
         "enabled": true
       }
@@ -279,7 +283,7 @@ export const SAVED_READINGS = {
     "unclear": [
       {
         "quote": "Rimba may impose an administrative charge at its prevailing rate when an account is closed.",
-        "why": "You could be charged an unspecified administrative fee when you cancel."
+        "why": "Could cost money on cancellation but the amount is not specified."
       }
     ],
     "rejected": 0,

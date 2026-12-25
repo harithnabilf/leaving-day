@@ -22,7 +22,7 @@
       "id": "b-receipt",
       "lines": [
         {"say": "That cost was never in one place. It is spread over {{t.linesWord}} clauses.", "caption": "The cost is spread over {{t.linesWord}} clauses."},
-        {"say": "The receipt shows each one, next to the exact words that charge you.", "caption": "The receipt shows each one, with its exact words highlighted."}
+        {"say": "The receipt lists each one, and the exact words are highlighted in the contract.", "caption": "The receipt lists each one. The exact words are highlighted in the contract."}
       ],
       "steps": [
         {"at": 0, "month": "{{t.month}}", "focus": "receipt"},
@@ -33,7 +33,7 @@
       "id": "c-cliff",
       "lines": [
         {"say": "Now look for the cliff. After {{t.cliffBeforeMonth}} months you would pay {{t.cliffBefore|say}}.", "caption": "After {{t.cliffBeforeMonth}} months: {{t.cliffBefore|cap}}"},
-        {"say": "Wait one more month, and it drops to {{t.cliffAfter|say}}. That's {{t.cliffSaves|say}} off the leaving charges.", "caption": "One more month: {{t.cliffAfter|cap}}. {{t.cliffSaves|cap}} off the leaving charges."}
+        {"say": "Wait one more month, and it drops to {{t.cliffAfter|say}}. That's {{t.cliffSaves|say}} off the leaving charges, before that month's rent.", "caption": "One more month: {{t.cliffAfter|cap}}. {{t.cliffSaves|cap}} off, before that month's rent."}
       ],
       "steps": [
         {"at": 0, "focus": "handle"},
@@ -45,8 +45,8 @@
     {
       "id": "d-samples",
       "lines": [
-        {"say": "It reads other contracts too. On this job training bond, leaving after {{j.month}} months costs {{j.total|say}}.", "caption": "Job training bond, after {{j.month}} months: {{j.total|cap}}"},
-        {"say": "On this fibre plan, it's {{s.total|say}}.", "caption": "Fibre plan, after {{s.month}} months: {{s.total|cap}}"}
+        {"say": "It reads other contracts too. On this job training bond, leaving after {{j.month}} months without notice costs {{j.total|say}}.", "caption": "Job training bond, after {{j.month}} months, no notice: {{j.total|cap}}"},
+        {"say": "On this fibre plan, it's {{s.total|say}}, also without notice.", "caption": "Fibre plan, after {{s.month}} months, no notice: {{s.total|cap}}"}
       ],
       "steps": [
         {"at": 0, "sample": "{{j.id}}", "month": 0, "notice": false, "focus": "handle"},
@@ -81,7 +81,7 @@
     },
     {
       "id": "g-end",
-      "hold": 4.5,
+      "hold": 3.5,
       "lines": [
         {"say": "Leaving Day. See the cost before you sign.", "caption": ""}
       ],

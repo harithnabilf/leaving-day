@@ -44,7 +44,7 @@ for (const s of SAMPLES) {
     }
   });
 
-  test(`${s.id}: totals match the hand calculation`, () => {
+  test(`${s.id}: totals match the figures worked out from the text`, () => {
     for (const [month, without, withNotice] of EXPECTED[s.id]) {
       assert.equal(costAt(s.reading, month, { gaveNotice: false }).total, without, `month ${month}, no notice`);
       assert.equal(costAt(s.reading, month, { gaveNotice: true }).total, withNotice, `month ${month}, notice given`);

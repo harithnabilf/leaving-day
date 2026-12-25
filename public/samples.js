@@ -8,7 +8,7 @@ const rule = (id, label, type, numbers, from_month, to_month, quote, plain) => (
 });
 
 const saved = (title, kind, facts, rules, unclear) => ({
-  title, kind, currency: 'RM', facts, rules, unclear, rejected: 0, source: 'saved', model: 'hand-written',
+  title, kind, currency: 'RM', facts, rules, unclear, rejected: 0, source: 'saved', model: 'written by the coding agent, not by gpt-oss',
 });
 
 const tenancyText = `TENANCY AGREEMENT
@@ -83,7 +83,7 @@ This Agreement is made between Rimba Fibre Sdn. Bhd. ("Rimba") and Kavitha a/p S
 
 7. Router. The router is supplied at a value of RM 480, and on cancellation the Customer shall pay that value less an equal monthly reduction over 24 months.
 
-8. Notice. The Customer shall give written notice of cancellation, failing which 1 month's fee shall be charged in lieu of notice.
+8. Notice. The Customer shall give written notice of any cancellation during the Contract Period, failing which 1 month's fee shall be charged in lieu of notice.
 
 9. Administrative Charges. Rimba may impose an administrative charge at its prevailing rate when an account is closed.
 

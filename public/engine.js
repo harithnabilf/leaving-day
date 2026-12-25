@@ -154,9 +154,17 @@ function statusOf(rule) {
   if (rule.type === 'prorated' && !rule.over_months) return 'check';
   if (rule.to_month && rule.to_month <= rule.from_month) return 'check'; // window that can never apply
   const quote = normalise(rule.quote).replace(/^\d+(\.\d+)*[.)]\s+/, ''); // a clause number is not evidence
-  if (numbersIn(quote).some((n) => Math.abs(n - value) < 0.005)) return 'verified';
+  if (quote.length > 400) return 'check'; // too long a passage to prove one number
+  // "all reasonable costs" must not count as 100 when the rule is a sum of money
+  const words = ['fixed', 'prorated'].includes(rule.type) ? quote.replace(/\b(half|full|all|entire|whole)\b/g, '') : quote;
+  if (numbersIn(words).some((n) => Math.abs(n - value) < 0.005)) return 'verified';
   if (value === 0.5 && KEY_NUMBER[rule.type] === 'multiple' && /\bhalf\b/.test(quote)) return 'verified';
   return 'check';
+}
+
+function sameCharge(a, b) {
+  return ['type', 'amount', 'multiple', 'percent', 'from_month', 'to_month'].every((k) => a[k] === b[k])
+    && normalise(a.quote) === normalise(b.quote);
 }
 
 export function verifyReading(contractText, raw) {
@@ -172,7 +180,9 @@ export function verifyReading(contractText, raw) {
     const f = isObject(facts[key]) ? facts[key] : {};
     if (!quoteFound(contractText, f.quote)) return { value: 0, quote: '' };
     const value = clamp(f.value, max);
-    return { value: whole ? Math.round(value) : round2(value), quote: f.quote.trim() };
+    const shown = whole ? Math.round(value) : round2(value);
+    // Kept, because "two years" is a fair quote for 24, but flagged so the person looks.
+    return { value: shown, quote: f.quote.trim(), check: shown > 0 && !numbersIn(f.quote).includes(shown) };
   };
   const months = (v) => Math.round(clamp(v, MAX_MONTHS));
 
@@ -194,7 +204,8 @@ export function verifyReading(contractText, raw) {
         plain: str(r.plain, 400),
       };
       return { ...rule, status: statusOf(rule), enabled: true };
-    });
+    })
+    .filter((r, i, all) => all.findIndex((o) => sameCharge(o, r)) === i); // listed twice, charged once
 
   const unclear = list(src.unclear).filter(quoted).map((u) => ({ quote: u.quote.trim(), why: str(u.why, 400) }));
 

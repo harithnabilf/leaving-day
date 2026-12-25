@@ -47,9 +47,12 @@ function tidy(raw) {
   r.currency ||= 'RM';
   r.facts ||= {};
   for (const k of ['monthly_amount', 'deposit', 'term_months']) {
-    r.facts[k] = { value: Number(r.facts[k]?.value) || 0, quote: String(r.facts[k]?.quote || '') };
+    r.facts[k] = { value: Number(r.facts[k]?.value) || 0, quote: String(r.facts[k]?.quote || ''), check: r.facts[k]?.check === true };
   }
   r.rules = (Array.isArray(r.rules) ? r.rules : []).map((x, i) => ({ ...x, id: String(x.id || `r${i + 1}`), enabled: x.enabled !== false }));
+  // A window that ends with the term should still do so if the person corrects the term.
+  const term = r.facts.term_months.value;
+  for (const x of r.rules) if (term && x.to_month >= term) x.to_month = 0;
   r.unclear = Array.isArray(r.unclear) ? r.unclear : [];
   r.rejected = Number(r.rejected) || 0;
   return r;
@@ -289,7 +292,7 @@ function lineRow(rule, line, kind) {
     el('button', { type: 'button', class: 'line-label', 'data-key': `label-${rule.id}`, title: 'Show the clause', text: label }),
     el('p', { class: 'formula', text: kind === 'idle' ? whyIdle(rule) : kind === 'off' ? 'Switched off by you' : line.formula || '' }));
   const extras = el('div', { class: 'extras' });
-  if (rule.status === 'check') extras.append(el('span', { class: 'tag', text: "AI wasn't sure of this number: check it" }));
+  if (rule.status === 'check') extras.append(el('span', { class: 'tag', text: 'Not confirmed by the quoted words: check it' }));
   if (kind === 'due') {
     extras.append(el('button', { type: 'button', class: 'link', 'data-key': `ask-${rule.id}`, text: 'Ask them to change it',
       onclick: (e) => { e.stopPropagation(); ask(rule, line.amount); } }));
@@ -348,6 +351,7 @@ function update() {
   $('cliffNote').textContent = c ? (bill ? `Off the leaving charges. You still pay ${bill} while you wait.` : 'Off the leaving charges.')
     : now.total > 0 ? 'Waiting does not make it cheaper.'
     : gaps ? 'Some charges are not counted here. See the receipt.' : 'Nothing to pay for leaving at this point.';
+  if (reading.rejected) $('cliffNote').textContent += ` ${reading.rejected} ${reading.rejected === 1 ? 'clause was' : 'clauses were'} left out because the quote didn't match, so the real cost may be higher.`;
 
   const active = new Set(now.lines.map((l) => String(l.id)));
   marks.forEach((m) => m.node.classList.toggle('active', m.ids.some((id) => active.has(id))));
@@ -391,6 +395,7 @@ function renderFacts() {
     const say = (edited) => {
       const f = reading.facts[k];
       hint.textContent = edited ? 'Changed by you'
+        : f.check ? `Not in the quoted words, check it: "${f.quote}"`
         : f.quote ? 'Read from the contract'
         : k === 'term_months' && !f.value ? 'Not found, so the chart shows 24 months' : 'Not found in the contract';
     };
@@ -552,9 +557,9 @@ async function readPaste(e) {
 }
 
 function closeAsk() { askJob++; askRule = null; $('askPanel').hidden = true; }
-async function ask(rule, amount) {
+async function ask(rule, amount, month = state.month) {
   const mine = ++askJob;
-  askRule = { rule, amount };
+  askRule = { rule, amount, month };
   const body = $('askBody');
   $('askPanel').hidden = false;
   $('askTitle').textContent = `Ask them to change: ${rule.label || 'this clause'}`;
@@ -565,7 +570,7 @@ async function ask(rule, amount) {
   $('askRetry').hidden = true;
   $('askPanel').scrollIntoView({ block: 'nearest', behavior: glide() });
   try {
-    const { reading, month } = state;
+    const { reading } = state;
     const r = await post('/api/ask', { rule: { label: rule.label, quote: rule.quote, plain: rule.plain }, kind: reading.kind, month, amount, currency: reading.currency }, 45);
     if (mine !== askJob) return;
     if (!r.message) throw new Error('No message came back. Try again.');
@@ -610,7 +615,7 @@ $('pasteForm').addEventListener('submit', readPaste);
 $('pasteText').addEventListener('input', () => { countPaste(); $('pasteGo').textContent = 'Read my contract'; });
 $('askClose').addEventListener('click', closeAsk);
 $('askCopy').addEventListener('click', copyAsk);
-$('askRetry').addEventListener('click', () => askRule && ask(askRule.rule, askRule.amount));
+$('askRetry').addEventListener('click', () => askRule && ask(askRule.rule, askRule.amount, askRule.month));
 wireDrag();
 new ResizeObserver(drawChart).observe($('chartBox'));
 

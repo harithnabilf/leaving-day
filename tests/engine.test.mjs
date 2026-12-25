@@ -183,3 +183,23 @@ test('malformed AI output never throws and never charges', () => {
   assert.doesNotThrow(() => verifyReading(null, null));
   assert.equal(total({ rules: [{ type: 'fixed', amount: '1,200' }, null] }, 'abc'), 1200);
 });
+
+test('a fact whose number is not in its quote is kept but flagged', () => {
+  const text = 'The Tenant shall pay a monthly rent of RM 1,800 for a term of two years from today.';
+  const facts = { monthly_amount: { value: 18000, quote: 'monthly rent of RM 1,800' }, term_months: { value: 24, quote: 'a term of two years' } };
+  const r = verifyReading(text, { facts, rules: [] });
+  assert.equal(r.facts.monthly_amount.check, true);
+  assert.equal(r.facts.term_months.check, true);
+  assert.equal(r.facts.term_months.value, 24);
+});
+
+test('vague "all costs" wording does not verify a sum of 100, and a repeated charge counts once', () => {
+  const text = 'The Tenant shall bear all reasonable reinstatement costs. The Tenant shall pay RM 500 on leaving.';
+  const rules = [
+    { type: 'fixed', amount: 100, quote: 'The Tenant shall bear all reasonable reinstatement costs' },
+    { type: 'fixed', amount: 500, quote: 'The Tenant shall pay RM 500 on leaving' },
+    { type: 'fixed', amount: 500, quote: 'The Tenant shall pay RM 500 on leaving' },
+  ];
+  const r = verifyReading(text, { facts: {}, rules });
+  assert.deepEqual(r.rules.map((x) => [x.amount, x.status]), [[100, 'check'], [500, 'verified']]);
+});
